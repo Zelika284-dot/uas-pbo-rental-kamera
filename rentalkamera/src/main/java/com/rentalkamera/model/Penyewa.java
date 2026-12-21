@@ -30,6 +30,24 @@ public abstract class Penyewa {
     /** Nama jenis penyewa, dipakai untuk kolom jenis di tabel penyewa. */
     public abstract String getJenis();
 
+    // Data khusus subclass. Default null; di-override oleh subclass yang memilikinya.
+    // Dengan begini DAO bisa menyimpan semua jenis penyewa tanpa instanceof.
+    public String getNim() {
+        return null;
+    }
+
+    public String getProdi() {
+        return null;
+    }
+
+    public String getNoKtp() {
+        return null;
+    }
+
+    public String getAlamat() {
+        return null;
+    }
+
     public int getId() {
         return id;
     }
