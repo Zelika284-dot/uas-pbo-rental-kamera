@@ -44,7 +44,7 @@ public class MenuUtama extends JFrame {
         bar.add(data);
 
         JMenu transaksi = new JMenu("Transaksi");
-        transaksi.add(buatItem("Penyewaan", () -> belumTersedia("Form Penyewaan")));
+        transaksi.add(buatItem("Penyewaan", () -> new FormPenyewaan(petugas).setVisible(true)));
         bar.add(transaksi);
 
         JMenu laporan = new JMenu("Laporan");
