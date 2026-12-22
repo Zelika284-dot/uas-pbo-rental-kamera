@@ -47,6 +47,20 @@ public abstract class Perlengkapan {
         stok += jumlah;
     }
 
+    // Data khusus subclass. Default null; di-override oleh subclass yang memilikinya.
+    // Dengan begini DAO bisa menyimpan semua jenis perlengkapan tanpa instanceof.
+    public String getMerk() {
+        return null;
+    }
+
+    public String getResolusi() {
+        return null;
+    }
+
+    public String getJenisAksesori() {
+        return null;
+    }
+
     public String getKode() {
         return kode;
     }

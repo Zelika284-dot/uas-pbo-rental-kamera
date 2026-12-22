@@ -40,6 +40,7 @@ public class Kamera extends Perlengkapan {
         return "Kamera";
     }
 
+    @Override
     public String getMerk() {
         return merk;
     }
@@ -51,6 +52,7 @@ public class Kamera extends Perlengkapan {
         this.merk = merk.trim();
     }
 
+    @Override
     public String getResolusi() {
         return resolusi;
     }

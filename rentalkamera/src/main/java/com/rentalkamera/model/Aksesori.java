@@ -38,6 +38,7 @@ public class Aksesori extends Perlengkapan {
         return "Aksesori";
     }
 
+    @Override
     public String getJenisAksesori() {
         return jenisAksesori;
     }

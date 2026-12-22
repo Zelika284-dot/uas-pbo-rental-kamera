@@ -1,6 +1,6 @@
 package com.rentalkamera.view;
 
-import com.rentalkamera.model.Petugas;
+import java.awt.BorderLayout;
 
 import javax.swing.BorderFactory;
 import javax.swing.JFrame;
@@ -10,7 +10,8 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.SwingConstants;
-import java.awt.BorderLayout;
+
+import com.rentalkamera.model.Petugas;
 
 /** Menu utama aplikasi, tampil setelah login berhasil. */
 public class MenuUtama extends JFrame {
@@ -39,7 +40,7 @@ public class MenuUtama extends JFrame {
 
         JMenu data = new JMenu("Data");
         data.add(buatItem("Penyewa", () -> new FormPenyewa().setVisible(true)));
-        data.add(buatItem("Perlengkapan", () -> belumTersedia("Form Perlengkapan")));
+        data.add(buatItem("Perlengkapan", () -> new FormPerlengkapan().setVisible(true)));
         bar.add(data);
 
         JMenu transaksi = new JMenu("Transaksi");
