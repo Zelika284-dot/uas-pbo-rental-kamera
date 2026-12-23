@@ -1,9 +1,13 @@
 package com.rentalkamera.view;
 
-import com.rentalkamera.dao.PerlengkapanDao;
-import com.rentalkamera.model.Aksesori;
-import com.rentalkamera.model.Kamera;
-import com.rentalkamera.model.Perlengkapan;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -17,14 +21,12 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
-import java.awt.BorderLayout;
-import java.awt.FlowLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.Insets;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
+
+import com.rentalkamera.dao.PerlengkapanDao;
+import com.rentalkamera.model.Aksesori;
+import com.rentalkamera.model.Kamera;
+import com.rentalkamera.model.Perlengkapan;
+import com.rentalkamera.util.PesanError;
 
 /**
  * Form CRUD master Perlengkapan (Kamera dan Aksesori).
@@ -318,15 +320,9 @@ public class FormPerlengkapan extends JFrame {
 
     /** Mengubah error MySQL menjadi pesan yang mudah dipahami (Q1). */
     private void tampilkanErrorSql(SQLException e) {
-        String pesan;
-        if (e.getErrorCode() == 1062) {
-            pesan = "Data duplikat: kode perlengkapan sudah terdaftar.";
-        } else if (e.getErrorCode() == 1451) {
-            pesan = "Perlengkapan ini tidak bisa dihapus karena sudah dipakai dalam transaksi penyewaan.";
-        } else {
-            pesan = e.getMessage();
-        }
-        JOptionPane.showMessageDialog(this, pesan, "Kesalahan database", JOptionPane.ERROR_MESSAGE);
+        PesanError.tampilkan(this, e,
+                "Data duplikat: kode perlengkapan sudah terdaftar.",
+                "Perlengkapan ini tidak bisa dihapus karena sudah dipakai dalam transaksi penyewaan.");
     }
 
     private void info(String pesan) {

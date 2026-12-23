@@ -1,5 +1,12 @@
 package com.rentalkamera.dao;
 
+import com.rentalkamera.model.DetailPenyewaan;
+import com.rentalkamera.model.Penyewa;
+import com.rentalkamera.model.Penyewaan;
+import com.rentalkamera.model.Perlengkapan;
+import com.rentalkamera.model.Petugas;
+import com.rentalkamera.util.Koneksi;
+
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -10,19 +17,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.rentalkamera.model.DetailPenyewaan;
-import com.rentalkamera.model.Penyewa;
-import com.rentalkamera.model.Penyewaan;
-import com.rentalkamera.model.Perlengkapan;
-import com.rentalkamera.model.Petugas;
-import com.rentalkamera.util.Koneksi;
-
 /**
  * Akses tabel penyewaan (header) dan detail_penyewaan (detail).
  * Operasi yang menyentuh lebih dari satu tabel dijalankan dalam SATU transaksi JDBC (D4):
  * setAutoCommit(false) -> semua query -> commit; bila ada kegagalan -> rollback.
  */
 public class PenyewaanDao implements Dao<Penyewaan> {
+
+    // Potongan kondisi tetap (bukan input pengguna); nilainya selalu lewat tanda tanya (?)
+    private static final String WHERE_STATUS = "WHERE h.status = ? ";
+    private static final String WHERE_NO = "WHERE h.no = ? ";
 
     private final PenyewaDao penyewaDao = new PenyewaDao();
     private final PerlengkapanDao perlengkapanDao = new PerlengkapanDao();
@@ -171,12 +175,18 @@ public class PenyewaanDao implements Dao<Penyewaan> {
 
     @Override
     public List<Penyewaan> cariSemua() throws SQLException {
-        return muat(null);
+        return muat(null, null);
     }
 
     /** Transaksi yang barangnya belum dikembalikan (status AKTIF). */
     public List<Penyewaan> cariAktif() throws SQLException {
-        return muat("AKTIF");
+        return muat(WHERE_STATUS, "AKTIF");
+    }
+
+    /** Satu transaksi lengkap beserta detailnya, atau null bila nomor tidak ada (untuk laporan L1). */
+    public Penyewaan cariByNo(String no) throws SQLException {
+        List<Penyewaan> hasil = muat(WHERE_NO, no);
+        return hasil.isEmpty() ? null : hasil.get(0);
     }
 
     /** Nomor transaksi berikutnya, misalnya PNY-004 bila yang terakhir PNY-003. */
@@ -199,8 +209,8 @@ public class PenyewaanDao implements Dao<Penyewaan> {
 
     // ---------- pembantu ----------
 
-    /** Membaca header (dan detailnya). status null berarti semua status. */
-    private List<Penyewaan> muat(String status) throws SQLException {
+    /** Membaca header (dan detailnya). kondisi null berarti semua transaksi. */
+    private List<Penyewaan> muat(String kondisi, String nilai) throws SQLException {
         // Master dibaca lewat DAO masing-masing lalu dicocokkan lewat id / kode
         Map<Integer, Penyewa> penyewaById = new HashMap<>();
         for (Penyewa pw : penyewaDao.cariSemua()) {
@@ -214,7 +224,7 @@ public class PenyewaanDao implements Dao<Penyewaan> {
         String sqlHeader = "SELECT h.no, h.tanggal_sewa, h.tgl_rencana_kembali, h.id_penyewa, h.status, "
                 + "pt.id AS id_petugas, pt.username, pt.password, pt.nama AS nama_petugas "
                 + "FROM penyewaan h JOIN petugas pt ON pt.id = h.id_petugas "
-                + (status == null ? "" : "WHERE h.status = ? ")
+                + (kondisi == null ? "" : kondisi)
                 + "ORDER BY h.no";
         String sqlDetail = "SELECT kode_perlengkapan, jumlah, tgl_kembali, denda FROM detail_penyewaan "
                 + "WHERE no_penyewaan = ? ORDER BY id";
@@ -222,8 +232,8 @@ public class PenyewaanDao implements Dao<Penyewaan> {
         List<Penyewaan> hasil = new ArrayList<>();
         try (Connection conn = Koneksi.getConnection();
              PreparedStatement ps = conn.prepareStatement(sqlHeader)) {
-            if (status != null) {
-                ps.setString(1, status);
+            if (kondisi != null) {
+                ps.setString(1, nilai);
             }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

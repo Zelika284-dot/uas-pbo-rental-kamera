@@ -26,6 +26,7 @@ import com.rentalkamera.dao.PenyewaDao;
 import com.rentalkamera.model.Mahasiswa;
 import com.rentalkamera.model.Penyewa;
 import com.rentalkamera.model.Umum;
+import com.rentalkamera.util.PesanError;
 
 /**
  * Form CRUD master Penyewa (Mahasiswa dan Umum).
@@ -121,7 +122,6 @@ public class FormPenyewa extends JFrame {
         gbc.insets = new Insets(4, 6, 4, 6);
         gbc.anchor = GridBagConstraints.WEST;
 
-
         String[] label = {"Jenis", "Nama", "No HP", "NIM", "Prodi", "No KTP", "Alamat"};
         java.awt.Component[] isian = {cmbJenis, txtNama, txtNoHp, txtNim, txtProdi, txtNoKtp, txtAlamat};
         for (int i = 0; i < label.length; i++) {
@@ -129,11 +129,9 @@ public class FormPenyewa extends JFrame {
             gbc.gridy = i;
             panel.add(new JLabel(label[i]), gbc);
             gbc.gridx = 1;
-            gbc.fill = GridBagConstraints.HORIZONTAL;
             panel.add(isian[i], gbc);
         }
 
-        gbc.fill = GridBagConstraints.NONE;
         JPanel tombol = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         JButton btnSimpan = new JButton("Simpan");
         JButton btnUbah = new JButton("Ubah");
@@ -307,15 +305,9 @@ public class FormPenyewa extends JFrame {
 
     /** Mengubah error MySQL menjadi pesan yang mudah dipahami (Q1). */
     private void tampilkanErrorSql(SQLException e) {
-        String pesan;
-        if (e.getErrorCode() == 1062) {
-            pesan = "Data duplikat: NIM atau No KTP sudah terdaftar.";
-        } else if (e.getErrorCode() == 1451) {
-            pesan = "Penyewa ini tidak bisa dihapus karena sudah memiliki transaksi penyewaan.";
-        } else {
-            pesan = e.getMessage();
-        }
-        JOptionPane.showMessageDialog(this, pesan, "Kesalahan database", JOptionPane.ERROR_MESSAGE);
+        PesanError.tampilkan(this, e,
+                "Data duplikat: NIM atau No KTP sudah terdaftar.",
+                "Penyewa ini tidak bisa dihapus karena sudah memiliki transaksi penyewaan.");
     }
 
     private void info(String pesan) {

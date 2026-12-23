@@ -33,6 +33,7 @@ import com.rentalkamera.model.Penyewaan;
 import com.rentalkamera.model.Perlengkapan;
 import com.rentalkamera.model.Petugas;
 import com.rentalkamera.service.PenyewaanService;
+import com.rentalkamera.util.PesanError;
 import com.rentalkamera.util.Rupiah;
 
 /**
@@ -417,11 +418,6 @@ public class FormPenyewaan extends JFrame {
     }
 
     private void kesalahanDb(SQLException e) {
-        String pesan = e.getMessage();
-        if (e.getErrorCode() == 1452) {
-            pesan = "Data penyewa atau barang tidak ditemukan di database.";
-        }
-        JOptionPane.showMessageDialog(this, "Kesalahan database:\n" + pesan
-                + "\n\nTransaksi dibatalkan, tidak ada data yang berubah.", "Kesalahan", JOptionPane.ERROR_MESSAGE);
+        PesanError.tampilkan(this, e);
     }
 }
